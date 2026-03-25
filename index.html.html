@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Level Grid System</title>
+  <style>
+    body {
+      font-family: Arial;
+      margin: 20px;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+    }
+
+    .nav button {
+      margin: 5px;
+      padding: 10px;
+      cursor: pointer;
+    }
+
+    .active {
+      background-color: lightblue;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      max-height: 500px;
+      overflow-y: scroll;
+      margin-top: 20px;
+    }
+
+    .spot {
+      border: 2px solid black;
+      padding: 10px;
+      background: #f9f9f9;
+    }
+
+    .spot input {
+      width: 90%;
+      margin: 3px 0;
+    }
+
+    .label {
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2 id="title">Level 20</h2>
+
+<div class="nav">
+  <button onclick="loadPage('lvl20', this)" class="active">lvl 20</button>
+  <button onclick="loadPage('lvl30', this)">lvl 30</button>
+  <button onclick="loadPage('lvl40', this)">lvl 40</button>
+  <button onclick="loadPage('lvl50', this)">lvl 50</button>
+  <button onclick="loadPage('lvl60', this)">lvl 60</button>
+</div>
+
+<div id="grid" class="grid"></div>
+
+<script>
+let currentPage = "lvl20";
+
+// Load page
+function loadPage(page, btn) {
+  currentPage = page;
+
+  document.getElementById("title").innerText = page.toUpperCase();
+
+  document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+
+  for (let i = 0; i < 200; i++) {
+
+    let data = JSON.parse(localStorage.getItem(page + "_" + i)) || {};
+
+    let div = document.createElement("div");
+    div.className = "spot";
+
+    div.innerHTML = `
+      <input class="label" type="text" value="${data.label || "#" + (i + 1)}"
+        oninput="saveData(${i}, this, 'label')">
+
+      <input type="text" placeholder="Username" value="${data.username || ""}" 
+        oninput="saveData(${i}, this, 'username')">
+
+      <input type="text" placeholder="Password" value="${data.password || ""}" 
+        oninput="saveData(${i}, this, 'password')">
+    `;
+
+    grid.appendChild(div);
+  }
+}
+
+// Save data
+function saveData(index, input, type) {
+  let key = currentPage + "_" + index;
+  let data = JSON.parse(localStorage.getItem(key)) || {};
+
+  data[type] = input.value;
+
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+// Load default
+loadPage("lvl20");
+</script>
+
+</body>
+</html>
